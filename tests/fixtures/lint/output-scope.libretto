@@ -1,6 +1,6 @@
 # Fixture: `output` used in the wrong scope (compiler.md E029 / E030)
-# Expected: OP010 for a named output in a block body (line 13, 20, 24),
-#           OP011 for a bare block return at root scope (line 30, 33)
+# Expected: OP010 error for a named output in a block body (line 13, 20, 24),
+#           OP011 warning for a bare block return at root scope (line 30, 33)
 
 agent worker:
   model: haiku

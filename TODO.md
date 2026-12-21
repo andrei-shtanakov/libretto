@@ -125,11 +125,11 @@
       below remove the sites and then promote the codes to errors.
       Accepted 2026-12-21 from the audit's findings.
 
-- [ ] Rewrite the nine block-body `output NAME = expr` sites in examples 44 and 50 to the block return `output <expr>`; grammar untouched @owner:github:andrei-shtanakov @id:output-scope-rewrite-block-returns @epic:eco.libretto-runtime
+- [x] Rewrite the nine block-body `output NAME = expr` sites in examples 44 and 50 to the block return `output <expr>`; grammar untouched (#50) @owner:github:andrei-shtanakov @id:output-scope-rewrite-block-returns @epic:eco.libretto-runtime
       Sites and per-site analysis: `docs/audits/2026-12-21-output-scope-audit.md`.
       Semantics-preserving at all nine (each is the block's final statement).
-      Done when OP010 reports 0 over the CI scope; promote OP010 to an error in
-      the same change. Accepted 2026-12-21.
+      Done: OP010 reports 0 over the CI scope and is now an error.
+      Accepted 2026-12-21.
 
 - [ ] Resolve the five root-scope `output <expr>` sites in example 51 (E030) @owner:github:andrei-shtanakov @id:example-51-root-block-returns @epic:eco.libretto-runtime
       `skills/libretto/examples/51-run-endpoint-ux-test-fast.libretto:107,116,129,139,148`.

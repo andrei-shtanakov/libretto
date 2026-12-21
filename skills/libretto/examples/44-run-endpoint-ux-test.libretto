@@ -99,7 +99,7 @@ Also note the response time and any issues with the request."""
     permissions:
       network: ["{api_url}/*"]
 
-  output execution_info = execution_info
+  output execution_info
 
 # WebSocket observation loop - runs until execution completes
 block observe_websocket(ws_url, token, program):
@@ -136,7 +136,7 @@ After every 3-5 messages, add a synthesis entry:
 - Concerning observations"""
 
   # Final synthesis from this observer
-  output ws_feedback = resume: ws_observer
+  output resume: ws_observer
     prompt: """The execution has completed. Write your final assessment:
 
 1. Total duration and event count
@@ -183,7 +183,7 @@ Note: This is snapshot #{snapshot_count}. Aim for ~10 second intervals."""
         network: ["{api_url}/*"]
 
   # Final synthesis from this observer
-  output file_feedback = resume: file_observer
+  output resume: file_observer
     prompt: """The execution has completed. Write your final filesystem assessment:
 
 1. Total snapshots taken
