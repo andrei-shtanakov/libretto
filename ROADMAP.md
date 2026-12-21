@@ -47,10 +47,13 @@ scope is now 0 OP009 warnings and 0 errors across 60 programs:
 - [x] **`assert <expr>:`** — lib/profiler → `if **...**:` + `throw`, condition
   inverted; an unhandled throw fails the program, which is the guard's behaviour.
 
-Two adjacent gaps of the same family remain undecided, both unflagged by the
-linter: further `output name = expr` block returns in example 50 (latent E029 —
-program output declared in a block body), and plain relational conditions (`==`, `!=`) in `if`, which
-`ifStatement → "if" discretion` does not cover.
+Three adjacent gaps of the same family remain undecided, all unflagged by the
+linter: `output name = expr` used as a block return at nine sites in examples
+44 and 50 (latent E029 — program output declared in a block body); bare
+`output expr` at root scope at five sites in example 51 (latent E030); and
+plain relational conditions (`==`, `!=`) in `if`, which
+`ifStatement → "if" discretion` does not cover. The two `output` gaps are
+audited in `docs/audits/2026-12-21-output-scope-audit.md`.
 
 ## P3 — Language Extensions
 
