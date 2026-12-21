@@ -18,6 +18,13 @@ Diagnostic codes:
 - OP008 duplicate agent/block definition
 - OP009 construct used by bundled programs but absent from compiler.md
   grammar (warning — pending a spec decision; see ROADMAP)
+- OP010 program output (``output name = expr``) declared in a block body
+  (compiler.md E029)
+- OP011 block return (``output expr``) at root scope (compiler.md E030)
+
+OP010/OP011 are warnings while bundled programs still contain such sites
+(docs/audits/2026-12-21-output-scope-audit.md); they become errors once
+the corpus is rewritten (TODO.md).
 """
 
 import re
@@ -181,6 +188,9 @@ _DECL_KEYWORDS = {"let", "const", "output"} | {
     for alias, canon in REGISTER_ALIASES.items()
     if canon in {"let", "const", "output"}
 }
+_OUTPUT_KEYWORDS = {"output"} | {
+    a for a, c in REGISTER_ALIASES.items() if c == "output"
+}
 _AGENT_KEYWORDS = {"agent"} | {a for a, c in REGISTER_ALIASES.items() if c == "agent"}
 _BLOCK_KEYWORDS = {"block"} | {a for a, c in REGISTER_ALIASES.items() if c == "block"}
 _SESSION_KEYWORDS = {"session", "resume"} | {
@@ -229,6 +239,7 @@ def lint_source(source: str, path: str = "<source>") -> list[Diagnostic]:
 
     agents, blocks = _collect_definitions(lines, path, diags)
     _check_declarations(lines, path, diags)
+    _check_output_scope(lines, path, diags)
     _check_references(lines, path, diags, agents, blocks)
 
     diags.sort(key=lambda d: (d.line, d.code))
@@ -499,6 +510,61 @@ def _check_declarations(lines: list[_Line], path: str, diags: list[Diagnostic]) 
         else:
             seen[ident] = line.number
     return
+
+
+def _check_output_scope(lines: list[_Line], path: str, diags: list[Diagnostic]) -> None:
+    """Flag `output` forms used in the wrong scope (compiler.md E029/E030).
+
+    `output name = expr` declares a program output and is root-scope only;
+    `output expr` is a block return and is valid only inside a block body
+    (a `block` definition or a `do:` block).
+    """
+    ranges = _block_body_ranges(lines) + _do_body_ranges(lines)
+    keywords = "|".join(sorted(_OUTPUT_KEYWORDS))
+    # `verdict = ...` assigns a variable that merely shares a register
+    # alias's name, so a keyword directly followed by `=` is not a statement.
+    statement = re.compile(rf"(?:{keywords})(\s+(?!=(?!=))|$)")
+    named = re.compile(rf"(?:{keywords})\s+{_IDENT}\s*=(?!=)")
+    for i, line in enumerate(lines):
+        if line.continuation or not statement.match(line.text):
+            continue
+        is_named = bool(named.match(line.text))
+        in_body = _in_block_body(i, ranges)
+        if is_named and in_body:
+            diags.append(
+                Diagnostic(
+                    path,
+                    line.number,
+                    "OP010",
+                    "program output declared in a block body; use "
+                    "'output <expr>' to return from a block (compiler.md E029)",
+                    severity="warning",
+                )
+            )
+        elif not is_named and not in_body:
+            diags.append(
+                Diagnostic(
+                    path,
+                    line.number,
+                    "OP011",
+                    "block return at root scope; use 'output name = <expr>' "
+                    "to declare a program output (compiler.md E030)",
+                    severity="warning",
+                )
+            )
+
+
+def _do_body_ranges(lines: list[_Line]) -> list[tuple[int, int, int]]:
+    """(start_idx, end_idx, header_indent) for each anonymous `do:` body."""
+    ranges: list[tuple[int, int, int]] = []
+    for i, line in enumerate(lines):
+        if line.continuation or not re.search(r"(^|[\s=])do:$", line.text):
+            continue
+        end = i + 1
+        while end < len(lines) and lines[end].indent > line.indent:
+            end += 1
+        ranges.append((i + 1, end, line.indent))
+    return ranges
 
 
 def _check_references(

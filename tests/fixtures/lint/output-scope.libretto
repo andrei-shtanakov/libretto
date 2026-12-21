@@ -1,0 +1,47 @@
+# Fixture: `output` used in the wrong scope (compiler.md E029 / E030)
+# Expected: OP010 for a named output in a block body (line 13, 20, 24),
+#           OP011 for a bare block return at root scope (line 30, 33)
+
+agent worker:
+  model: haiku
+  prompt: "You do the work"
+
+block named_in_block(topic):
+  let draft = session: worker
+    prompt: "Draft {topic}"
+
+  output result = draft
+
+block valid_return(topic):
+  if **topic is empty**:
+    output []
+
+  loop until **done** (max: 2):
+    output looped = session "Try {topic}"
+
+let grouped = do:
+  session "Step one"
+  output inner = session "Step two"
+
+let good = do:
+  session "Step one"
+  output session "Step two"
+
+output { status: "early" }
+
+if **something failed**:
+  output "failed"
+
+let a = do named_in_block("x")
+let b = do valid_return("y")
+
+output final = session "Summarize"
+  context: { a, b, grouped, good }
+
+if **needs more**:
+  output extra = session "More"
+
+# A variable that shares a register alias of `output` is not an output.
+parallel:
+  verdict = session "Judge"
+  gift = session "Wrap"

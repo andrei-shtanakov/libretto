@@ -117,3 +117,24 @@
       Done: `docs/audits/2026-12-21-output-scope-audit.md`. All nine sites are
       terminal statements meant as block returns. The scan also found five bare
       `output expr` at root scope in example 51 (E030) — not an accepted item.
+
+- [x] Add E029/E030 `output`-scope checks to `libretto-tools lint` as OP010/OP011 (#PRNUM) @owner:github:andrei-shtanakov @id:lint-output-scope-checks @epic:eco.libretto-runtime
+      OP010: `output NAME = expr` inside a `block` or `do:` body. OP011: bare
+      `output expr` at root scope. Both ship as **warnings**, because the
+      corpus still holds 14 such sites and errors would fail CI; the two items
+      below remove the sites and then promote the codes to errors.
+      Accepted 2026-12-21 from the audit's findings.
+
+- [ ] Rewrite the nine block-body `output NAME = expr` sites in examples 44 and 50 to the block return `output <expr>`; grammar untouched @owner:github:andrei-shtanakov @id:output-scope-rewrite-block-returns @epic:eco.libretto-runtime
+      Sites and per-site analysis: `docs/audits/2026-12-21-output-scope-audit.md`.
+      Semantics-preserving at all nine (each is the block's final statement).
+      Done when OP010 reports 0 over the CI scope; promote OP010 to an error in
+      the same change. Accepted 2026-12-21.
+
+- [ ] Resolve the five root-scope `output <expr>` sites in example 51 (E030) @owner:github:andrei-shtanakov @id:example-51-root-block-returns @epic:eco.libretto-runtime
+      `skills/libretto/examples/51-run-endpoint-ux-test-fast.libretto:107,116,129,139,148`.
+      They are meant as early program exit with a result, which the language
+      does not have, so there is no drop-in rewrite: either restructure the
+      program (if/else chain, or wrap the flow in a block) or open a spec
+      decision on early exit. Done when OP011 reports 0 over the CI scope;
+      promote OP011 to an error in the same change. Accepted 2026-12-21.
