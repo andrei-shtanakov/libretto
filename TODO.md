@@ -118,7 +118,7 @@
       terminal statements meant as block returns. The scan also found five bare
       `output expr` at root scope in example 51 (E030) — not an accepted item.
 
-- [x] Add E029/E030 `output`-scope checks to `libretto-tools lint` as OP010/OP011 (#PRNUM) @owner:github:andrei-shtanakov @id:lint-output-scope-checks @epic:eco.libretto-runtime
+- [x] Add E029/E030 `output`-scope checks to `libretto-tools lint` as OP010/OP011 (#49) @owner:github:andrei-shtanakov @id:lint-output-scope-checks @epic:eco.libretto-runtime
       OP010: `output NAME = expr` inside a `block` or `do:` body. OP011: bare
       `output expr` at root scope. Both ship as **warnings**, because the
       corpus still holds 14 such sites and errors would fail CI; the two items
