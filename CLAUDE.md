@@ -84,8 +84,10 @@ Two tiers — deterministic (CI-enforced, keyless) and LLM-driven:
 **Deterministic (`.github/workflows/ci.yml`, required on every PR):**
 1. `libretto-tools lint <file.libretto>` — mechanical subset of `compiler.md`
    (indentation, keywords across all 6 registers, balanced blocks, flat
-   namespace, agent/block references). Errors fail CI; OP009 warnings mark
-   constructs pending a spec decision. It is a linter, not the compiler.
+   namespace, agent/block references, `output` scope placement). Errors fail
+   CI; OP009 warnings mark constructs pending a spec decision, and OP010/OP011
+   warnings mark `output` used in the wrong scope (E029/E030) until the
+   bundled programs are rewritten. It is a linter, not the compiler.
 2. `libretto-tools verify <run-dir>` — receipt-ledger chain consistency
    (`contracts/receipt.md`) over the committed runs in `examples/runs/`.
 3. `tests/fixtures/` — regression corpus (lint cases with expected

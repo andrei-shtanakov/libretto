@@ -1,0 +1,7 @@
+[
+  {"code": "OP010", "line": 13, "severity": "warning"},
+  {"code": "OP010", "line": 20, "severity": "warning"},
+  {"code": "OP010", "line": 24, "severity": "warning"},
+  {"code": "OP011", "line": 30, "severity": "warning"},
+  {"code": "OP011", "line": 33, "severity": "warning"}
+]
