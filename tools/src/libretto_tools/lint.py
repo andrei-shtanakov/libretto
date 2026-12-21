@@ -22,9 +22,9 @@ Diagnostic codes:
   (compiler.md E029)
 - OP011 block return (``output expr``) at root scope (compiler.md E030)
 
-OP010/OP011 are warnings while bundled programs still contain such sites
-(docs/audits/2026-12-21-output-scope-audit.md); they become errors once
-the corpus is rewritten (TODO.md).
+OP010 is an error. OP011 is a warning while a bundled program still
+contains such sites (docs/audits/2026-12-21-output-scope-audit.md); it
+becomes an error once that program is rewritten (TODO.md).
 """
 
 import re
@@ -538,7 +538,6 @@ def _check_output_scope(lines: list[_Line], path: str, diags: list[Diagnostic]) 
                     "OP010",
                     "program output declared in a block body; use "
                     "'output <expr>' to return from a block (compiler.md E029)",
-                    severity="warning",
                 )
             )
         elif not is_named and not in_body:

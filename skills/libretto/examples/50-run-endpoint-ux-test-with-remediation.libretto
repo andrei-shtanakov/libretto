@@ -271,7 +271,7 @@ Log your initial connection experience."""
 Log each message with timestamp, type, content, and your interpretation.
 After every 3-5 messages, synthesize: what would a user be thinking?"""
 
-  output ws_feedback = resume: ws_observer
+  output resume: ws_observer
     prompt: """The execution has completed. Write your final assessment:
 1. Total duration and event count
 2. Status transitions observed
@@ -300,7 +300,7 @@ Log what's NEW, MODIFIED, and any interesting state files to read."""
       permissions:
         network: ["{api_url}/*"]
 
-  output file_feedback = resume: file_observer
+  output resume: file_observer
     prompt: """Final filesystem assessment:
 1. Total snapshots taken
 2. Files created during execution
@@ -362,7 +362,7 @@ Check:
         database: ["read"]
 
   # Synthesize findings from all angles
-  output diagnosis = resume: researcher
+  output resume: researcher
     prompt: """Synthesize your parallel investigations into a unified diagnosis:
 
 Code analysis: {code_analysis}
@@ -377,7 +377,7 @@ Provide:
     context: { code_analysis, log_analysis, context_analysis }
 
 block verify_diagnosis(diagnosis, original_error, ws_results):
-  output verification = session: diagnosis_verifier
+  output session: diagnosis_verifier
     prompt: """Verify this diagnosis:
 
 DIAGNOSIS:
@@ -431,7 +431,7 @@ Update your fix accordingly."""
         permissions:
           filesystem: ["read", "write"]
 
-  output fix_result = { fix, review }
+  output { fix, review }
 
 block deploy_and_verify(fix_result):
   # Deploy with retry
@@ -450,7 +450,7 @@ Verify deployment succeeded."""
 2. Verify bug is fixed
 3. Check for new errors"""
 
-  output deploy_result = { deploy, smoke, success: **smoke test passed** }
+  output { deploy, smoke, success: **smoke test passed** }
 
 block bigger_change_flow(diagnosis, triage):
   # Build the plan

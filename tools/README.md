@@ -39,8 +39,9 @@ uv run libretto-tools doctor [root]
   programs use that the grammar doesn't define yet (warning; see
   ROADMAP P2.5). OP010 flags a program output (`output name = expr`)
   declared in a block body (`compiler.md` E029) and OP011 a block return
-  (`output expr`) at root scope (E030); both are warnings until the bundled
-  programs that still contain them are rewritten (`TODO.md`), then errors.
+  (`output expr`) at root scope (E030). OP010 is an error; OP011 is a
+  warning until the bundled program that still contains such sites is
+  rewritten (`TODO.md`), then an error.
   Exit 0 = no errors.
 
 - **ir-check** — validates a compile IR (`contracts/ir.md`,
