@@ -94,7 +94,7 @@
       `assert` states what must hold and a guard states what must not.
       Described in `ROADMAP.md` → P2.5.
 
-- [ ] Audit the nine block-body `output NAME = expr` sites against the grammar's root-scope-only rule, before any spec decision @owner:github:andrei-shtanakov @id:output-scope-audit @epic:eco.libretto-runtime
+- [x] Audit the nine block-body `output NAME = expr` sites against the grammar's root-scope-only rule, before any spec decision (#48) @owner:github:andrei-shtanakov @id:output-scope-audit @epic:eco.libretto-runtime
       `compiler.md:3130-3131` and `libretto.md:490-491` both state
       `outputBinding → "output" IDENTIFIER "=" expression` is root-scope-only and
       `outputReturn → "output" expression` is for block bodies only. Nine sites in
@@ -114,3 +114,6 @@
       conforming run would produce), and (3) whether an equivalent root-scope
       formulation exists. The audit's output feeds a later spec decision;
       neither the grammar nor the programs change here.
+      Done: `docs/audits/2026-12-21-output-scope-audit.md`. All nine sites are
+      terminal statements meant as block returns. The scan also found five bare
+      `output expr` at root scope in example 51 (E030) — not an accepted item.
