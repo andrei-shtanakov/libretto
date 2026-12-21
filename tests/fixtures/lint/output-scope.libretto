@@ -44,4 +44,4 @@ if **needs more**:
 # A variable that shares a register alias of `output` is not an output.
 parallel:
   verdict = session "Judge"
-  gift = session "Wrap"
+  gift   = session "Wrap"

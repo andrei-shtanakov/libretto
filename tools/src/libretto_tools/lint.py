@@ -523,7 +523,7 @@ def _check_output_scope(lines: list[_Line], path: str, diags: list[Diagnostic]) 
     keywords = "|".join(sorted(_OUTPUT_KEYWORDS))
     # `verdict = ...` assigns a variable that merely shares a register
     # alias's name, so a keyword directly followed by `=` is not a statement.
-    statement = re.compile(rf"(?:{keywords})(\s+(?!=(?!=))|$)")
+    statement = re.compile(rf"(?:{keywords})(?!\s*=(?!=))(\s|$)")
     named = re.compile(rf"(?:{keywords})\s+{_IDENT}\s*=(?!=)")
     for i, line in enumerate(lines):
         if line.continuation or not statement.match(line.text):
