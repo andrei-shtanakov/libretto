@@ -46,7 +46,7 @@ def verify_ledger(raw: RawLedger) -> VerificationResult:
             continue
 
         try:
-            Receipt.model_validate(line)
+            receipt = Receipt.model_validate(line)
         except ValidationError as exc:
             for err in exc.errors():
                 loc = ".".join(str(part) for part in err["loc"])
@@ -72,11 +72,27 @@ def verify_ledger(raw: RawLedger) -> VerificationResult:
             )
 
         _check_reuse_consistency(line, where, result)
+        _check_error_source_text(receipt, where, result)
 
         prev_hash = actual if isinstance(actual, str) else expected
 
     _verify_manifest(raw, result, last_hash=prev_hash)
     return result
+
+
+def _check_error_source_text(
+    receipt: Receipt, where: str, result: VerificationResult
+) -> None:
+    """Warn when ``error.source.text`` is not trimmed, as the writer rule asks.
+
+    A warning, not an error: the text is a human-facing convenience, and an
+    untrimmed one says nothing about the integrity of the chain.
+    """
+    source = receipt.error.source if receipt.error else None
+    if source is not None and source.text != source.text.strip():
+        result.warnings.append(
+            f"{where}: error.source.text has leading or trailing whitespace"
+        )
 
 
 def _check_reuse_consistency(

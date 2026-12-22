@@ -60,15 +60,6 @@ class ErrorSource(BaseModel):
     line: int = Field(ge=1)
     text: str
 
-    @model_validator(mode="after")
-    def _text_is_trimmed(self) -> "ErrorSource":
-        """Contract rule: ``text`` carries no leading or trailing whitespace."""
-        if self.text != self.text.strip():
-            raise ValueError(
-                "error.source.text must have leading and trailing whitespace removed"
-            )
-        return self
-
 
 class AgentState(BaseModel):
     """Pointer to a persistent agent's memory as it stood at the failure."""

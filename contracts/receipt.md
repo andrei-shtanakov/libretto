@@ -142,9 +142,14 @@ memory (`agents/{name}/memory.md`), relative to the project root for
 project-scoped memory (`.libretto/agents/{name}/memory.md`), and with a
 literal `~` for user-scoped memory (`~/.libretto/agents/{name}/memory.md`) —
 never an expanded home directory. For a custom scope (`persist: "<path>"`) it
-is the path exactly as the program declares it, followed by `memory.md`. The memory file keeps changing after the
+is the declared path with `memory.md` appended as a path segment — exactly
+one `/` between them, whether or not the declaration ends in one — and a
+relative declared path is relative to the project root. The memory file keeps changing after the
 failure, so a reader that finds a different fingerprint at `memory_path` is
 looking at a later state, not at corruption.
+
+Trimming `source.text` is a writer rule. A reader MUST NOT reject a receipt
+for untrimmed text; `libretto-tools verify` reports it as a warning.
 
 Both fields were added to v1 after publication (see Versioning). A writer
 SHOULD populate them on every `failed` receipt where they apply. A reader

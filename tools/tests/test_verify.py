@@ -201,9 +201,12 @@ def test_error_agent_state_fingerprint_must_be_sha256(tmp_path: Path) -> None:
     assert any("error.agent_state.memory_fingerprint" in err for err in result.errors)
 
 
-def test_error_source_text_must_be_trimmed(tmp_path: Path) -> None:
+def test_untrimmed_error_source_text_is_warning_not_error(tmp_path: Path) -> None:
     error = {**_BASE_ERROR, "source": {"line": 12, "text": '  session "Do it"'}}
     result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
 
-    assert not result.ok
-    assert any("error.source" in err and "whitespace" in err for err in result.errors)
+    assert result.ok
+    assert result.errors == []
+    assert result.warnings == [
+        "receipt 1: error.source.text has leading or trailing whitespace"
+    ]
