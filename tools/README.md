@@ -29,7 +29,9 @@ uv run libretto-tools doctor [root]
   hashability, `content_hash` correctness, `prev` linkage, and the
   `run.json` `ledger_head` anchor. Exit 0 = consistent, 1 = broken,
   2 = unreadable. A manifest that trails the ledger by exactly one receipt
-  is reported as a torn-write **warning**, not an error.
+  is reported as a torn-write **warning**, not an error. So is an
+  `error.source.text` with leading or trailing whitespace (a writer rule
+  of the contract, not a chain defect).
 
 - **lint** — deterministic check of the mechanically decidable subset of
   `compiler.md`: indentation, known keywords (canonical + all five

@@ -174,7 +174,10 @@ def test_error_line_context_and_agent_state_accepted(tmp_path: Path) -> None:
             "memory_fingerprint": "sha256:" + "0f" * 32,
         },
     }
-    assert verify_ledger(load_run(_failed_receipt_run(tmp_path, error))).ok
+    result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
+
+    assert result.ok
+    assert result.warnings == []
 
 
 def test_error_null_optional_context_accepted(tmp_path: Path) -> None:
