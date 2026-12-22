@@ -174,7 +174,10 @@ def test_error_line_context_and_agent_state_accepted(tmp_path: Path) -> None:
             "memory_fingerprint": "sha256:" + "0f" * 32,
         },
     }
-    assert verify_ledger(load_run(_failed_receipt_run(tmp_path, error))).ok
+    result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
+
+    assert result.ok
+    assert result.warnings == []
 
 
 def test_error_null_optional_context_accepted(tmp_path: Path) -> None:
@@ -199,3 +202,14 @@ def test_error_agent_state_fingerprint_must_be_sha256(tmp_path: Path) -> None:
 
     assert not result.ok
     assert any("error.agent_state.memory_fingerprint" in err for err in result.errors)
+
+
+def test_untrimmed_error_source_text_is_warning_not_error(tmp_path: Path) -> None:
+    error = {**_BASE_ERROR, "source": {"line": 12, "text": '  session "Do it"'}}
+    result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
+
+    assert result.ok
+    assert result.errors == []
+    assert result.warnings == [
+        "receipt 1: error.source.text has leading or trailing whitespace"
+    ]

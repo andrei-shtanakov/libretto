@@ -141,9 +141,15 @@ state backend names it: relative to the run directory for execution-scoped
 memory (`agents/{name}/memory.md`), relative to the project root for
 project-scoped memory (`.libretto/agents/{name}/memory.md`), and with a
 literal `~` for user-scoped memory (`~/.libretto/agents/{name}/memory.md`) —
-never an expanded home directory. The memory file keeps changing after the
-failure, so a reader that finds a different fingerprint at `memory_path` is
-looking at a later state, not at corruption.
+never an expanded home directory. For a custom scope (`persist: "<path>"`) it
+is the declared path with `memory.md` appended as a path segment — exactly
+one `/` between them, whether or not the declaration ends in one — and a
+relative declared path is relative to the project root. The memory file
+keeps changing after the failure, so a reader that finds a different
+fingerprint at `memory_path` is looking at a later state, not at corruption.
+
+Trimming `source.text` is a writer rule. A reader MUST NOT reject a receipt
+for untrimmed text; `libretto-tools verify` reports it as a warning.
 
 Both fields were added to v1 after publication (see Versioning). A writer
 SHOULD populate them on every `failed` receipt where they apply. A reader
@@ -338,9 +344,10 @@ Optional additions to v1 so far:
 This contract is **load-bearing** — external projects verify against
 pinned vendored copies of it. Editing it here does not update them;
 every change must survive their pinned expectations: append-only, and a
-`v` bump for anything a reader must understand (see Versioning). The committed runs in `examples/runs/` and the corrupted-ledger
-fixtures in `tests/fixtures/runs/` double as consumer integration
-fixtures: never rewrite them post-publication.
+`v` bump for anything a reader must understand (see Versioning). The
+committed runs in `examples/runs/` and the corrupted-ledger fixtures in
+`tests/fixtures/runs/` double as consumer integration fixtures: never
+rewrite them post-publication.
 
 | Consumer | Since | Uses |
 | -------- | ----- | ---- |

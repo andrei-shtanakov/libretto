@@ -370,15 +370,17 @@ Rules the VM must not bend:
    reported real token counts; `estimated` when the VM approximated (note
    the method in `state.md`); otherwise `unavailable` with zeroed counts.
 4. **Failures are receipts too** — `status: failed` with `error` populated,
-   after the configured retries are exhausted (`error.retry_count`). Where
-   they apply (`contracts/receipt.md` → `error`), also record where the
-   statement is — `error.source`: the 1-based line in the run's top-level
-   `program.libretto` where it begins, and that line's trimmed text; null
-   for a statement of an imported program — and, when the statement ran a
-   persistent agent, what the agent was holding —
-   `error.agent_state`: the path of its `memory.md` and the fingerprint of
-   that file as it stands at the failure. The VM records the pointer and the
-   fingerprint; it does not read the memory into its own context.
+   after the configured retries are exhausted (`error.retry_count`).
+   The failure receipt SHOULD also carry two optional fields
+   (`contracts/receipt.md` → `error`); a receipt without them is still
+   conformant:
+   - `error.source` — where the statement is: the 1-based line in the run's
+     top-level `program.libretto` where it begins, and that line's trimmed
+     text. Null for a statement of an imported program.
+   - `error.agent_state` — when the statement ran a persistent agent, what
+     the agent was holding: the path of its `memory.md` and the fingerprint
+     of that file as it stands at the failure. The VM records the pointer
+     and the fingerprint; it does not read the memory into its own context.
 5. **Run start and end** emit `control` receipts, so interrupted runs are
    distinguishable from completed ones.
 
