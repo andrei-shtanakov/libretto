@@ -52,14 +52,38 @@ class Usage(BaseModel):
         return self
 
 
+class ErrorSource(BaseModel):
+    """Where in the program source a failed statement begins."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    line: int = Field(ge=1)
+    text: str
+
+
+class AgentState(BaseModel):
+    """Pointer to a persistent agent's memory as it stood at the failure."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    memory_path: str
+    memory_fingerprint: Fingerprint = _FP
+
+
 class ErrorInfo(BaseModel):
-    """Failure payload for ``status: failed`` receipts."""
+    """Failure payload for ``status: failed`` receipts.
+
+    ``source`` and ``agent_state`` are optional v1 additions: absent or
+    null in receipts written before they existed.
+    """
 
     model_config = ConfigDict(extra="ignore")
 
     type: str
     message: str
     retry_count: int = Field(default=0, ge=0)
+    source: ErrorSource | None = None
+    agent_state: AgentState | None = None
 
 
 class ReusedFrom(BaseModel):

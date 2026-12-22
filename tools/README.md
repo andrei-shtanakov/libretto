@@ -22,7 +22,8 @@ uv run libretto-tools doctor [root]
 - **inspect** — headless summary of a run: dispositions
   (rendered/skipped/failed), token rollups per agent and per `usage.basis`
   (exact/estimated/unavailable — estimates are labeled, never laundered),
-  failed statements, recorded discretion outcomes, chain status. `--json`
+  failed statements (with source line and agent-memory pointer when the
+  receipt carries them), recorded discretion outcomes, chain status. `--json`
   emits machine-readable output for agents and CI.
 - **verify** — chain-consistency check: schema validity, canonical
   hashability, `content_hash` correctness, `prev` linkage, and the

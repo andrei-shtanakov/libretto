@@ -64,7 +64,7 @@ A concrete `rendered` example:
 | `status` | enum | `rendered` \| `skipped` \| `failed` |
 | `surprise_cause` | enum \| null | Why a `rendered` statement spent: `input` (a material fingerprint moved), `self` (first-ever render), `external` (user-forced re-render). Null on `skipped`, `failed`, and non-spending kinds |
 | `usage` | object | Token/cost attribution — see below |
-| `error` | object \| null | On `failed`: `{"type": string, "message": string, "retry_count": number}`; null otherwise |
+| `error` | object \| null | On `failed`: `{"type": string, "message": string, "retry_count": number}` plus the optional `source` and `agent_state` (see `error` below); null otherwise |
 | `detail` | object \| null | Kind-specific payload. For `discretion`: `{"condition": string, "outcome": string, "branch": string \| null, "reason": string \| null}` — the replay primitive. `outcome` MUST be a stable literal a replayer can consume without parsing (`"true"`/`"false"` for boolean conditions, the chosen option name for `choice`); free-text justification goes in `reason`. For `control`: loop/join bookkeeping. Null for plain sessions |
 | `reused_from` | object \| null | Skip provenance: `{"run_id", "statement_id", "output_fingerprint"}` of the receipt whose output this statement reused. Non-null exactly when `status: skipped` with a reused binding (see Skipped receipts below) |
 | `prev` | string \| null | `content_hash` of the previous receipt in this ledger; null for the first line |
@@ -103,6 +103,47 @@ the basis — a cost rollup built on estimates says so.
 
 All numeric fields in a receipt are **integers**. Floats are forbidden by the
 canonical form (see below), which keeps hashing portable across languages.
+
+### `error` — failure record
+
+```json
+{
+  "type": "SessionError",
+  "message": "subagent returned no confirmation",
+  "retry_count": 2,
+  "source": {"line": 42, "text": "let review = resume: captain"},
+  "agent_state": {
+    "memory_path": "agents/captain/memory.md",
+    "memory_fingerprint": "sha256:5c1e…"
+  }
+}
+```
+
+| Field | Type | Meaning |
+| ----- | ---- | ------- |
+| `type` | string | Failure class |
+| `message` | string | Human-readable description |
+| `retry_count` | integer | Retries already spent when this receipt was written |
+| `source` | object \| null | Optional. Where the failed statement begins in the program source: `line` is the 1-based line number in the run's `program.libretto` copy, `text` is that line with leading and trailing whitespace removed. For a multi-line statement both describe its first line |
+| `agent_state` | object \| null | Optional. What a persistent agent was holding when the statement failed: `memory_path` locates its `memory.md`, `memory_fingerprint` is the fingerprint of that file's bytes at the moment of failure. Null when the statement has no agent, the agent has no `persist:` property, or no memory file exists yet |
+
+`source` is the human-facing complement to `statement_id`, not a replacement
+for it: `statement_id` remains the identity, and identifies the dynamic
+instance, which a line number cannot.
+
+`agent_state` is a pointer, never the content — the same rule that keeps
+binding values out of the VM (`libretto.md`). `memory_path` is written as the
+state backend names it: relative to the run directory for execution-scoped
+memory (`agents/{name}/memory.md`), relative to the project root for
+project-scoped memory (`.libretto/agents/{name}/memory.md`), and with a
+literal `~` for user-scoped memory (`~/.libretto/agents/{name}/memory.md`) —
+never an expanded home directory. The memory file keeps changing after the
+failure, so a reader that finds a different fingerprint at `memory_path` is
+looking at a later state, not at corruption.
+
+Both fields were added to v1 after publication (see Versioning). A writer
+SHOULD populate them on every `failed` receipt where they apply. A reader
+MUST treat an absent field as null.
 
 ### Skipped receipts (skip semantics — `libretto.md`)
 
@@ -255,7 +296,9 @@ be added as a new optional field, never by reinterpreting existing ones.
    makes deterministic replay possible without parsing.
 3. A `failed` statement still gets its receipt (with `error` populated) —
    failures are part of the record, including each retry
-   (`error.retry_count`).
+   (`error.retry_count`). The receipt SHOULD say where the statement is
+   (`error.source`) and, for a persistent agent, what it was holding
+   (`error.agent_state`).
 4. Program start and end emit `control` receipts (`detail: {"event":
    "run_start"}` / `{"event": "run_end", "outcome": …}`), so an interrupted
    run is distinguishable from a completed one even without `run.json`.
@@ -265,10 +308,25 @@ be added as a new optional field, never by reinterpreting existing ones.
 
 ## Versioning
 
-`libretto.receipt.v1` is append-frozen: fields may be **added** in future
-versions (bumping `v`), existing fields are never renamed, retyped, or
-reinterpreted. Consumers MUST ignore unknown fields and MUST refuse ledgers
-whose `v` they do not know.
+`libretto.receipt.v1` is append-frozen: existing fields are never renamed,
+retyped, or reinterpreted. Consumers MUST ignore unknown fields and MUST
+refuse ledgers whose `v` they do not know.
+
+Additions come in two kinds:
+
+- **Optional additions do not bump `v`.** A field that a writer may omit,
+  that a reader must treat as null when absent, and that changes the meaning
+  of no existing field can be added to v1 in place. Every receipt written
+  before the addition stays valid, and a consumer pinned to an older copy of
+  this contract keeps working, because it already ignores unknown fields.
+- **Anything a reader must understand bumps `v`:** a required field, or a
+  field whose absence a reader could misread.
+
+Optional additions to v1 so far:
+
+| Added | Field | Decision |
+| ----- | ----- | -------- |
+| 2026-12-22 | `error.source`, `error.agent_state` | Owner decision: optional in v1, no bump |
 
 ## Known consumers
 
