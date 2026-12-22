@@ -50,7 +50,7 @@
       answers a related question and should not be re-answered differently).
       Described in `ROADMAP.md` → P2, "Deterministic replay".
 
-- [ ] Add line context and agent state to structured errors @owner:github:andrei-shtanakov @id:error-line-context-agent-state @epic:eco.libretto-runtime
+- [x] Add line context and agent state to structured errors (#52) @owner:github:andrei-shtanakov @id:error-line-context-agent-state @epic:eco.libretto-runtime
       The receipt `error` object shipped in Phase 1 with `type` / `message` /
       `retry_count` (`contracts/receipt.md`). Line context and agent-state capture do
       not exist, so a failure receipt today says what went wrong but not where in the
@@ -59,6 +59,10 @@
       before they touch the VM spec. The statement ID already resolves to a statement;
       line context is the human-facing complement to it, not a replacement.
       Described in `ROADMAP.md` → P2, "Structured error reporting".
+      Done: optional `error.source` (line, text) and `error.agent_state`
+      (memory path, fingerprint) in `contracts/receipt.md`. Owner decisions,
+      2026-12-22: optional additions to v1 with no version bump; agent state
+      is a pointer plus a fingerprint, never inline content.
 
 ## Spec decisions surfaced by the linter (P2.5)
 
