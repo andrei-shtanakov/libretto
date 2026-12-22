@@ -71,6 +71,72 @@ agent triage:
   Output: { decision: "quick"|"bigger", rationale: string }"""
 
 # ============================================================================
+# Block: Handle the observed result
+# ============================================================================
+
+# The flow is a block so that each `output <expr>` below is a block return:
+# it ends the invocation at once and hands its value to the caller. A program
+# has no early exit at root scope, so the early exits live here.
+block handle_result(observed, exec_info):
+  if observed.blocking_error:
+
+    # Auto-investigate (no user prompt - if there's an error, we investigate)
+    let diagnosis = session: investigator
+      prompt: """Investigate this blocking error:
+
+      ERROR: {observed.error_summary}
+      OBSERVATIONS: {observed.observations}
+      EXEC_INFO: {exec_info}
+
+      Search code, check logs, verify your diagnosis before outputting."""
+      context: { observed, exec_info }
+
+    # Skip if low confidence (needs human)
+    if diagnosis.confidence == "low":
+      output { status: "needs_human", diagnosis }
+
+    # Auto-triage
+    let triage_result = session: triage
+      prompt: """Triage: {diagnosis}"""
+      context: diagnosis
+
+    if triage_result.decision == "bigger":
+      # Bigger changes need human oversight
+      output { status: "needs_planning", diagnosis, triage: triage_result }
+
+    # Quick fix: implement + test + deploy in one flow
+    let fix = session: fixer
+      prompt: """Fix this issue:
+
+      DIAGNOSIS: {diagnosis}
+      APPROACH: {diagnosis.fix_approach}
+
+      Implement, test, self-review, commit."""
+      context: diagnosis
+
+    if not fix.tests_pass:
+      output { status: "fix_failed", diagnosis, fix }
+
+    # Deploy (auto if tests pass)
+    let deploy = session "Deploy"
+      prompt: """Deploy per docs/DEPLOYMENT.md. Verify health endpoint."""
+      retry: 2
+
+    # Quick smoke test
+    let smoke = http.get("{API_URL}/health")
+
+    output {
+      status: smoke.status == "ok" ? "fixed" : "deploy_failed",
+      diagnosis,
+      fix,
+      deploy
+    }
+
+  else:
+    # No blocking error - just output UX feedback
+    output { status: "ok", ux_feedback: observed }
+
+# ============================================================================
 # Main Flow (streamlined)
 # ============================================================================
 
@@ -88,61 +154,5 @@ let observation = session: observer
   timeout: 120s
   early_exit: **blocking_error detected**
 
-# Phase 2: Handle result
-if observation.blocking_error:
-
-  # Auto-investigate (no user prompt - if there's an error, we investigate)
-  let diagnosis = session: investigator
-    prompt: """Investigate this blocking error:
-
-    ERROR: {observation.error_summary}
-    OBSERVATIONS: {observation.observations}
-    EXEC_INFO: {exec}
-
-    Search code, check logs, verify your diagnosis before outputting."""
-    context: { observation, exec }
-
-  # Skip if low confidence (needs human)
-  if diagnosis.confidence == "low":
-    output { status: "needs_human", diagnosis }
-
-  # Auto-triage
-  let triage_result = session: triage
-    prompt: """Triage: {diagnosis}"""
-    context: diagnosis
-
-  if triage_result.decision == "bigger":
-    # Bigger changes need human oversight
-    output { status: "needs_planning", diagnosis, triage: triage_result }
-
-  # Quick fix: implement + test + deploy in one flow
-  let fix = session: fixer
-    prompt: """Fix this issue:
-
-    DIAGNOSIS: {diagnosis}
-    APPROACH: {diagnosis.fix_approach}
-
-    Implement, test, self-review, commit."""
-    context: diagnosis
-
-  if not fix.tests_pass:
-    output { status: "fix_failed", diagnosis, fix }
-
-  # Deploy (auto if tests pass)
-  let deploy = session "Deploy"
-    prompt: """Deploy per docs/DEPLOYMENT.md. Verify health endpoint."""
-    retry: 2
-
-  # Quick smoke test
-  let smoke = http.get("{API_URL}/health")
-
-  output {
-    status: smoke.status == "ok" ? "fixed" : "deploy_failed",
-    diagnosis,
-    fix,
-    deploy
-  }
-
-else:
-  # No blocking error - just output UX feedback
-  output { status: "ok", ux_feedback: observation }
+# Phase 2: Handle result (early exits are block returns inside handle_result)
+output result = do handle_result(observation, exec)
