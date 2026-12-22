@@ -153,3 +153,49 @@ def test_float_smuggling_rejected(tmp_path: Path) -> None:
 
     result = verify_ledger(load_run(run_dir))
     assert not result.ok
+
+
+def _failed_receipt_run(tmp_path: Path, error: dict) -> Path:
+    receipts = build_chain(
+        [{"statement_id": "s002", "status": "failed", "error": error}]
+    )
+    return write_run(tmp_path / "run", receipts)
+
+
+_BASE_ERROR = {"type": "SessionError", "message": "boom", "retry_count": 0}
+
+
+def test_error_line_context_and_agent_state_accepted(tmp_path: Path) -> None:
+    error = {
+        **_BASE_ERROR,
+        "source": {"line": 12, "text": 'session "Do it"'},
+        "agent_state": {
+            "memory_path": "agents/worker/memory.md",
+            "memory_fingerprint": "sha256:" + "0f" * 32,
+        },
+    }
+    assert verify_ledger(load_run(_failed_receipt_run(tmp_path, error))).ok
+
+
+def test_error_null_optional_context_accepted(tmp_path: Path) -> None:
+    error = {**_BASE_ERROR, "source": None, "agent_state": None}
+    assert verify_ledger(load_run(_failed_receipt_run(tmp_path, error))).ok
+
+
+def test_error_source_line_must_be_positive(tmp_path: Path) -> None:
+    error = {**_BASE_ERROR, "source": {"line": 0, "text": "x"}}
+    result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
+
+    assert not result.ok
+    assert any("error.source.line" in err for err in result.errors)
+
+
+def test_error_agent_state_fingerprint_must_be_sha256(tmp_path: Path) -> None:
+    error = {
+        **_BASE_ERROR,
+        "agent_state": {"memory_path": "agents/w/memory.md", "memory_fingerprint": "x"},
+    }
+    result = verify_ledger(load_run(_failed_receipt_run(tmp_path, error)))
+
+    assert not result.ok
+    assert any("error.agent_state.memory_fingerprint" in err for err in result.errors)

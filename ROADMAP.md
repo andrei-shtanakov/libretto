@@ -22,8 +22,8 @@
 
 - **Deterministic replay** — save all discretion evaluations (`**...**`) and their outcomes in state. On replay, substitute saved decisions instead of re-evaluating.
   *Recording half done (Phase 1, 2026-07-16): every discretion emits a receipt with condition/outcome/branch (`contracts/receipt.md`). Remaining: a VM replay mode that substitutes recorded outcomes.*
-- **Structured error reporting** — on runtime failure emit: statement, line context, agent state, retry count. Currently errors depend on substrate.
-  *Partially done (Phase 1): failed statements emit receipts with `error.type/message/retry_count`. Remaining: line context + agent state capture.*
+- [x] **Structured error reporting** — on runtime failure emit: statement, line context, agent state, retry count.
+  *Done: failed statements emit receipts with `error.type/message/retry_count` (Phase 1), plus the optional `error.source` (line and text) and `error.agent_state` (memory path and fingerprint) added to v1 on 2026-12-22 (`contracts/receipt.md`); `libretto-tools inspect` surfaces both.*
 - [x] **`libretto inspect <run>`** — done (Phase 1, 2026-07-16): deterministic `libretto-tools inspect|verify` over the receipt ledger; `lib/inspector.libretto` remains the no-tooling fallback
 
 ## P2.5 — Spec decisions surfaced by the linter (2026-07-16)

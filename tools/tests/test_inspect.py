@@ -114,3 +114,59 @@ def test_cli_inspect_json_parses(valid_run: Path, capsys) -> None:
 def test_cli_missing_run_dir_exits_2(tmp_path: Path, capsys) -> None:
     assert main(["verify", str(tmp_path / "missing")]) == 2
     assert "error:" in capsys.readouterr().err
+
+
+_MEMORY_FP = "sha256:" + "ab" * 32
+
+
+def _failed_run(tmp_path: Path, error: dict) -> Path:
+    receipts = build_chain(
+        [
+            {
+                "statement_id": "s007",
+                "agent": "captain",
+                "status": "failed",
+                "error": error,
+            }
+        ]
+    )
+    return write_run(tmp_path / "run", receipts)
+
+
+def test_failure_carries_line_context_and_agent_state(tmp_path: Path) -> None:
+    run_dir = _failed_run(
+        tmp_path,
+        {
+            "type": "SessionError",
+            "message": "no confirmation",
+            "retry_count": 1,
+            "source": {"line": 42, "text": "let review = resume: captain"},
+            "agent_state": {
+                "memory_path": "agents/captain/memory.md",
+                "memory_fingerprint": _MEMORY_FP,
+            },
+        },
+    )
+    summary = inspect_run(load_run(run_dir))
+
+    assert summary["chain"]["ok"] is True
+    (failure,) = summary["failed_statements"]
+    assert failure["line"] == 42
+    assert failure["source_text"] == "let review = resume: captain"
+    assert failure["agent_memory_path"] == "agents/captain/memory.md"
+    assert failure["agent_memory_fingerprint"] == _MEMORY_FP
+
+    text = render_text(summary)
+    assert "line 42: let review = resume: captain" in text
+    assert f"agents/captain/memory.md ({_MEMORY_FP})" in text
+
+
+def test_failure_without_optional_context_reports_none(tmp_path: Path) -> None:
+    summary = inspect_run(load_run(_mixed_run(tmp_path)))
+
+    (failure,) = summary["failed_statements"]
+    assert failure["line"] is None
+    assert failure["source_text"] is None
+    assert failure["agent_memory_path"] is None
+    assert failure["agent_memory_fingerprint"] is None
+    assert "line " not in render_text(summary)

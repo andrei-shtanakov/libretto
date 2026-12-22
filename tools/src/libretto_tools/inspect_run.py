@@ -52,6 +52,8 @@ def inspect_run(raw: RawLedger) -> dict[str, Any]:
 
         if line.get("status") == "failed":
             error = line.get("error") or {}
+            source = _dict(error.get("source"))
+            agent_state = _dict(error.get("agent_state"))
             failed.append(
                 {
                     "statement_id": line.get("statement_id"),
@@ -60,6 +62,10 @@ def inspect_run(raw: RawLedger) -> dict[str, Any]:
                     "error_type": error.get("type"),
                     "message": error.get("message"),
                     "retry_count": error.get("retry_count"),
+                    "line": source.get("line"),
+                    "source_text": source.get("text"),
+                    "agent_memory_path": agent_state.get("memory_path"),
+                    "agent_memory_fingerprint": agent_state.get("memory_fingerprint"),
                 }
             )
 
@@ -128,6 +134,13 @@ def render_text(summary: dict[str, Any]) -> str:
                 f"{item['error_type']}: {item['message']} "
                 f"(retries: {item['retry_count']})"
             )
+            if item["line"] is not None:
+                lines.append(f"    line {item['line']}: {item['source_text']}")
+            if item["agent_memory_path"] is not None:
+                lines.append(
+                    f"    agent memory: {item['agent_memory_path']} "
+                    f"({item['agent_memory_fingerprint']})"
+                )
     else:
         lines.append("failed statements: none")
 
@@ -146,6 +159,10 @@ def render_text(summary: dict[str, Any]) -> str:
     for warn in chain["warnings"]:
         lines.append(f"  warning: {warn}")
     return "\n".join(lines)
+
+
+def _dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
 
 
 def _int(value: Any) -> int:
