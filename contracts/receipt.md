@@ -141,7 +141,8 @@ state backend names it: relative to the run directory for execution-scoped
 memory (`agents/{name}/memory.md`), relative to the project root for
 project-scoped memory (`.libretto/agents/{name}/memory.md`), and with a
 literal `~` for user-scoped memory (`~/.libretto/agents/{name}/memory.md`) —
-never an expanded home directory. The memory file keeps changing after the
+never an expanded home directory. For a custom scope (`persist: "<path>"`) it
+is the path exactly as the program declares it, followed by `memory.md`. The memory file keeps changing after the
 failure, so a reader that finds a different fingerprint at `memory_path` is
 looking at a later state, not at corruption.
 
