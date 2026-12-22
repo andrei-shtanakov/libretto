@@ -47,15 +47,19 @@ scope is now 0 OP009 warnings and 0 errors across 60 programs:
 - [x] **`assert <expr>:`** — lib/profiler → `if **...**:` + `throw`, condition
   inverted; an unhandled throw fails the program, which is the guard's behaviour.
 
-One adjacent gap of the same family is closed: `output name = expr` used as a
-block return at nine sites in examples 44 and 50 (E029) was rewritten to the
-block return `output <expr>`, grammar untouched, and the linter now rejects
-the form as an OP010 error. Two remain open. Bare `output expr` at root scope
-at five sites in example 51 (E030) is reported as an OP011 warning. Both
-`output` gaps are audited in `docs/audits/2026-12-21-output-scope-audit.md`.
-The other open gap is unflagged: plain
-relational conditions (`==`, `!=`) in `if`, which
-`ifStatement → "if" discretion` does not cover.
+Two adjacent gaps of the same family, both about `output` scope, are closed
+(audit: `docs/audits/2026-12-21-output-scope-audit.md`); the grammar was not
+grown for either, and the linter now rejects both forms as errors:
+
+- [x] **`output name = expr` as a block return** — nine sites in examples 44
+  and 50 (E029) → the block return `output <expr>` (OP010).
+- [x] **Bare `output expr` at root scope** — five sites in example 51 (E030),
+  meant as early program exit, which the language does not have → the flow
+  moved into a block, where each is a legal block return, invoked by one
+  root-scope `output result = do ...` (OP011).
+
+One gap remains open and unflagged: plain relational conditions (`==`, `!=`)
+in `if`, which `ifStatement → "if" discretion` does not cover.
 
 ## P3 — Language Extensions
 

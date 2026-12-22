@@ -131,10 +131,12 @@
       Done: OP010 reports 0 over the CI scope and is now an error.
       Accepted 2026-12-21.
 
-- [ ] Resolve the five root-scope `output <expr>` sites in example 51 (E030) @owner:github:andrei-shtanakov @id:example-51-root-block-returns @epic:eco.libretto-runtime
+- [x] Resolve the five root-scope `output <expr>` sites in example 51 (E030) (#51) @owner:github:andrei-shtanakov @id:example-51-root-block-returns @epic:eco.libretto-runtime
       `skills/libretto/examples/51-run-endpoint-ux-test-fast.libretto:107,116,129,139,148`.
       They are meant as early program exit with a result, which the language
       does not have, so there is no drop-in rewrite: either restructure the
       program (if/else chain, or wrap the flow in a block) or open a spec
-      decision on early exit. Done when OP011 reports 0 over the CI scope;
-      promote OP011 to an error in the same change. Accepted 2026-12-21.
+      decision on early exit. Accepted 2026-12-21.
+      Done (owner's choice, 2026-12-22): the flow moved into
+      `block handle_result`, where the five statements are legal block returns;
+      grammar untouched. OP011 reports 0 over the CI scope and is now an error.

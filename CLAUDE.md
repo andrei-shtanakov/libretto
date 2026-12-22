@@ -85,9 +85,8 @@ Two tiers — deterministic (CI-enforced, keyless) and LLM-driven:
 1. `libretto-tools lint <file.libretto>` — mechanical subset of `compiler.md`
    (indentation, keywords across all 6 registers, balanced blocks, flat
    namespace, agent/block references, `output` scope placement). Errors fail
-   CI; OP009 warnings mark constructs pending a spec decision, and OP011
-   warnings mark a block return at root scope (E030) until example 51 is
-   rewritten. It is a linter, not the compiler.
+   CI; OP009 warnings mark constructs pending a spec decision. It is a
+   linter, not the compiler.
 2. `libretto-tools verify <run-dir>` — receipt-ledger chain consistency
    (`contracts/receipt.md`) over the committed runs in `examples/runs/`.
 3. `tests/fixtures/` — regression corpus (lint cases with expected

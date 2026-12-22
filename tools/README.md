@@ -35,14 +35,12 @@ uv run libretto-tools doctor [root]
   alternative registers), balanced blocks, root-scope flat-namespace
   duplicates, agent/block reference resolution. **A linter, not the
   compiler** — semantic validation stays with `libretto compile` (LLM).
-  Diagnostics OP001–OP008 are errors; OP009 marks constructs bundled
-  programs use that the grammar doesn't define yet (warning; see
-  ROADMAP P2.5). OP010 flags a program output (`output name = expr`)
-  declared in a block body (`compiler.md` E029) and OP011 a block return
-  (`output expr`) at root scope (E030). OP010 is an error; OP011 is a
-  warning until the bundled program that still contains such sites is
-  rewritten (`TODO.md`), then an error.
-  Exit 0 = no errors.
+  Diagnostics OP001–OP008, OP010 and OP011 are errors; OP009 marks
+  constructs bundled programs use that the grammar doesn't define yet
+  (warning; see ROADMAP P2.5). OP010 flags a program output
+  (`output name = expr`) declared in a block body (`compiler.md` E029) and
+  OP011 a block return (`output expr`) at root scope (E030). Exit 0 = no
+  errors.
 
 - **ir-check** — validates a compile IR (`contracts/ir.md`,
   `libretto.compile-ir.v1`) produced by the LLM compiler: schema,
