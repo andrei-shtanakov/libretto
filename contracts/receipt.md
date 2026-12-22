@@ -124,12 +124,16 @@ canonical form (see below), which keeps hashing portable across languages.
 | `type` | string | Failure class |
 | `message` | string | Human-readable description |
 | `retry_count` | integer | Retries already spent when this receipt was written |
-| `source` | object \| null | Optional. Where the failed statement begins in the program source: `line` is the 1-based line number in the run's `program.libretto` copy, `text` is that line with leading and trailing whitespace removed. For a multi-line statement both describe its first line |
+| `source` | object \| null | Optional. Where the failed statement begins in the program source: `line` is the 1-based line number in the run's `program.libretto` copy, `text` is that line with leading and trailing whitespace removed. For a multi-line statement both describe its first line. Null for a statement of an imported program (see below) |
 | `agent_state` | object \| null | Optional. What a persistent agent was holding when the statement failed: `memory_path` locates its `memory.md`, `memory_fingerprint` is the fingerprint of that file's bytes at the moment of failure. Null when the statement has no agent, the agent has no `persist:` property, or no memory file exists yet |
 
 `source` is the human-facing complement to `statement_id`, not a replacement
 for it: `statement_id` remains the identity, and identifies the dynamic
-instance, which a line number cannot.
+instance, which a line number cannot. `source` is defined only against the
+run's top-level `program.libretto`. A statement of an imported program lives
+in that import's own copy (`imports/{handle}--{slug}/program.libretto`), which
+`source` has no way to name, so a writer MUST leave `source` null for it
+rather than record a line of the wrong file.
 
 `agent_state` is a pointer, never the content — the same rule that keeps
 binding values out of the VM (`libretto.md`). `memory_path` is written as the
@@ -318,7 +322,8 @@ Additions come in two kinds:
   that a reader must treat as null when absent, and that changes the meaning
   of no existing field can be added to v1 in place. Every receipt written
   before the addition stays valid, and a consumer pinned to an older copy of
-  this contract keeps working, because it already ignores unknown fields.
+  this contract stays conformant, because the contract already requires it
+  to ignore unknown fields.
 - **Anything a reader must understand bumps `v`:** a required field, or a
   field whose absence a reader could misread.
 
@@ -332,8 +337,8 @@ Optional additions to v1 so far:
 
 This contract is **load-bearing** — external projects verify against
 pinned vendored copies of it. Editing it here does not update them;
-every change must survive their pinned expectations (append-only, `v`
-bump). The committed runs in `examples/runs/` and the corrupted-ledger
+every change must survive their pinned expectations: append-only, and a
+`v` bump for anything a reader must understand (see Versioning). The committed runs in `examples/runs/` and the corrupted-ledger
 fixtures in `tests/fixtures/runs/` double as consumer integration
 fixtures: never rewrite them post-publication.
 
